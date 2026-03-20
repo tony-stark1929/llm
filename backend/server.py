@@ -296,13 +296,14 @@ async def create_subscription_order(data: SubscriptionCreate, request: Request):
         })
         
         # Store order in DB
-        await db.subscription_orders.insert_one({
+        order_doc = {
             "order_id": order["id"],
             "user_id": user["user_id"],
             "amount": 19900,
             "status": "created",
             "created_at": datetime.now(timezone.utc).isoformat()
-        })
+        }
+        await db.subscription_orders.insert_one(order_doc.copy())
         
         return {"order_id": order["id"], "amount": order["amount"], "currency": order["currency"]}
     except Exception as e:
@@ -367,8 +368,9 @@ async def create_conversation(persona: str, language: str, request: Request):
         "updated_at": datetime.now(timezone.utc).isoformat()
     }
     
-    await db.conversations.insert_one(conversation)
-    return conversation
+    # Insert and return without MongoDB's _id
+    await db.conversations.insert_one(conversation.copy())
+    return {k: v for k, v in conversation.items() if k != "_id"}
 
 @api_router.get("/chat/conversations/{conversation_id}/messages")
 async def get_messages(conversation_id: str, request: Request):
@@ -428,13 +430,14 @@ async def chat_stream(data: ChatMessage, request: Request):
     
     # Save user message
     user_message_id = f"msg_{uuid.uuid4().hex[:12]}"
-    await db.messages.insert_one({
+    user_message = {
         "message_id": user_message_id,
         "conversation_id": data.conversation_id,
         "role": "user",
         "content": data.message,
         "created_at": datetime.now(timezone.utc).isoformat()
-    })
+    }
+    await db.messages.insert_one(user_message.copy())
     
     # Update conversation title if it's the first message
     if conversation["title"] == "New Conversation":
@@ -476,13 +479,14 @@ async def chat_stream(data: ChatMessage, request: Request):
                 await asyncio.sleep(0.05)  # Simulate streaming delay
             
             # Save assistant message
-            await db.messages.insert_one({
+            assistant_message = {
                 "message_id": assistant_message_id,
                 "conversation_id": data.conversation_id,
                 "role": "assistant",
                 "content": full_response,
                 "created_at": datetime.now(timezone.utc).isoformat()
-            })
+            }
+            await db.messages.insert_one(assistant_message.copy())
             
             # Update conversation
             await db.conversations.update_one(
@@ -547,7 +551,7 @@ async def upload_document(file: UploadFile = File(...), request: Request = None)
             "is_deleted": False,
             "created_at": datetime.now(timezone.utc).isoformat()
         }
-        await db.documents.insert_one(doc)
+        await db.documents.insert_one(doc.copy())
         
         return {"doc_id": doc_id, "filename": file.filename, "size": storage_result["size"]}
     except Exception as e:

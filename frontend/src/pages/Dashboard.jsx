@@ -36,13 +36,14 @@ export default function Dashboard() {
     } else {
       loadData();
     }
-  }, [user]);
+  }, []);
 
   const checkAuth = async () => {
     try {
       const response = await axiosInstance.get('/auth/me');
       setUser(response.data);
       setIsLoading(false);
+      loadData();
     } catch (error) {
       console.error('Auth check failed:', error);
       navigate('/');
