@@ -1,0 +1,176 @@
+{
+  "identity": {
+    "name": "NyayaGPT",
+    "mission": "Democratize legal knowledge in India with precision and trust.",
+    "persona": "The Modern Jurist - Authoritative, articulate, accessible.",
+    "emotional_tone": "Trustworthy, Wise, Efficient, Secure",
+    "principles": [
+      "Clarity is Justice: Legal jargon must be explained or simplified.",
+      "Authority through Design: Use structured layouts and classic typography to convey reliability.",
+      "Speed is Service: Interfaces must feel instant.",
+      "Local Context: Design for Indian legal professionals (English + vernacular support)."
+    ]
+  },
+  "typography": {
+    "font_family": {
+      "display": "\"Merriweather\", serif",
+      "body": "\"Manrope\", sans-serif",
+      "mono": "\"JetBrains Mono\", monospace"
+    },
+    "scale": {
+      "h1": "text-4xl md:text-5xl lg:text-6xl font-black tracking-tight leading-tight",
+      "h2": "text-3xl md:text-4xl font-bold tracking-tight",
+      "h3": "text-2xl font-bold tracking-tight",
+      "body_lg": "text-lg leading-relaxed",
+      "body": "text-base leading-relaxed text-slate-600",
+      "caption": "text-sm text-slate-500 uppercase tracking-widest font-semibold"
+    },
+    "installation": {
+      "google_fonts": "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Merriweather:wght@300;400;700;900&family=JetBrains+Mono:wght@400;500&display=swap"
+    }
+  },
+  "colors": {
+    "palette": {
+      "primary": {
+        "DEFAULT": "#0F172A",
+        "foreground": "#F8FAFC",
+        "desc": "Supreme Navy - The color of legal robes and authority."
+      },
+      "secondary": {
+        "DEFAULT": "#D4AF37",
+        "foreground": "#0F172A",
+        "desc": "Justice Gold - Accent for premium features and high-value actions."
+      },
+      "accent": {
+        "DEFAULT": "#3B82F6",
+        "foreground": "#FFFFFF",
+        "desc": "Action Blue - For primary buttons and links."
+      },
+      "background": {
+        "DEFAULT": "#F8FAFC",
+        "paper": "#FFFFFF",
+        "subtle": "#F1F5F9"
+      },
+      "text": {
+        "primary": "#0F172A",
+        "secondary": "#475569",
+        "muted": "#94A3B8"
+      },
+      "status": {
+        "success": "#059669",
+        "warning": "#D97706",
+        "error": "#DC2626",
+        "info": "#2563EB"
+      }
+    },
+    "gradients": {
+      "hero": "bg-gradient-to-b from-slate-50 to-slate-100",
+      "card_hover": "hover:bg-slate-50 transition-colors duration-200",
+      "gold_shimmer": "bg-gradient-to-r from-yellow-600 via-yellow-400 to-yellow-600 bg-[length:200%_auto] animate-shimmer"
+    }
+  },
+  "layout": {
+    "grid_system": {
+      "marketing": "grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-12",
+      "dashboard": "grid grid-cols-1 md:grid-cols-[280px_1fr] h-screen overflow-hidden",
+      "features": "grid grid-cols-1 md:grid-cols-3 gap-8"
+    },
+    "spacing": {
+      "container_padding": "px-4 md:px-8 lg:px-12",
+      "section_gap": "py-16 md:py-24",
+      "element_gap": "space-y-6"
+    },
+    "radius": {
+      "default": "rounded-md",
+      "card": "rounded-lg",
+      "button": "rounded-md"
+    }
+  },
+  "components": {
+    "buttons": {
+      "primary": "bg-primary text-primary-foreground hover:bg-slate-800 shadow-lg hover:shadow-xl transition-all duration-200 font-semibold px-6 py-3 rounded-md",
+      "secondary": "bg-white text-primary border border-slate-200 hover:bg-slate-50 hover:border-slate-300 shadow-sm transition-all duration-200 font-medium px-6 py-3 rounded-md",
+      "accent": "bg-secondary text-secondary-foreground hover:bg-yellow-500 shadow-md hover:shadow-lg font-bold px-6 py-3 rounded-md uppercase tracking-wide text-sm"
+    },
+    "cards": {
+      "feature": "bg-white p-8 rounded-lg border border-slate-100 shadow-sm hover:shadow-md transition-shadow duration-300 group",
+      "pricing": "bg-white p-8 rounded-xl border border-slate-200 shadow-lg relative overflow-hidden",
+      "document": "flex items-center p-4 bg-white border border-slate-200 rounded-lg hover:border-primary/50 transition-colors cursor-pointer group"
+    },
+    "inputs": {
+      "default": "flex h-11 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
+      "chat": "flex-1 min-h-[50px] max-h-[200px] bg-white border-0 focus:ring-0 text-base p-4 resize-none outline-none"
+    }
+  },
+  "visual_enhancers": {
+    "shadows": {
+      "subtle": "shadow-[0_2px_10px_rgba(0,0,0,0.03)]",
+      "elevated": "shadow-[0_10px_40px_rgba(15,23,42,0.08)]",
+      "glass": "backdrop-blur-md bg-white/80 border border-white/20 shadow-xl"
+    },
+    "textures": {
+      "noise": "bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20",
+      "grid": "bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px]"
+    },
+    "borders": {
+      "subtle": "border border-slate-200",
+      "highlight": "border-l-4 border-secondary"
+    }
+  },
+  "media": {
+    "image_urls": {
+      "hero_main": "https://images.pexels.com/photos/6077797/pexels-photo-6077797.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "hero_bg": "https://images.pexels.com/photos/3927126/pexels-photo-3927126.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "feature_lawyer": "https://images.unsplash.com/photo-1771244688590-1e481dba1b5a?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjY2NjV8MHwxfHNlYXJjaHwzfHxJbmRpYW4lMjBsYXd5ZXIlMjBwcm9mZXNzaW9uYWwlMjBvZmZpY2UlMjB0ZWNobm9sb2d5fGVufDB8fHx8MTc3NDAwOTIyNnww&ixlib=rb-4.1.0&q=85",
+      "testimonial_user": "https://images.unsplash.com/photo-1771240730126-594a8ab66be1?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjY2NjV8MHwxfHNlYXJjaHwyfHxJbmRpYW4lMjBsYXd5ZXIlMjBwcm9mZXNzaW9uYWwlMjBvZmZpY2UlMjB0ZWNobm9sb2d5fGVufDB8fHx8MTc3NDAwOTIyNnww&ixlib=rb-4.1.0&q=85",
+      "logo_placeholder": "https://placehold.co/150x50/0f172a/ffffff?text=NyayaGPT"
+    },
+    "icons": {
+      "library": "lucide-react",
+      "preferred_set": ["Scale", "Gavel", "Scroll", "BookOpen", "ShieldCheck", "Users", "MessageSquare", "Upload", "FileText"]
+    }
+  },
+  "motion": {
+    "presets": {
+      "fade_in": "animate-in fade-in duration-500",
+      "slide_up": "animate-in slide-in-from-bottom-4 fade-in duration-700",
+      "accordion": "transition-all duration-300 ease-in-out"
+    }
+  },
+  "accessibility": {
+    "rules": [
+      "Ensure text contrast ratio of 4.5:1 for normal text.",
+      "Use focus-visible rings for keyboard navigation.",
+      "All interactive elements must have aria-labels if text is not visible.",
+      "Use semantic HTML (main, section, article, aside).",
+      "Respect prefers-reduced-motion."
+    ]
+  },
+  "universal_guidelines": [
+    "You tend to converge toward generic, 'on distribution' outputs. Avoid this.",
+    "Dark colors look good when used independently without gradients.",
+    "Don't make generic centered layouts, simplistic gradients, and uniform styling.",
+    "Create depth through layered design elements with z-index hierarchy.",
+    "Use glass-morphism effects with backdrop filters (12-24px blur).",
+    "You MUST NOT apply universal transition (e.g., transition: all).",
+    "You MUST NOT center align the app container.",
+    "Always use modern button styles.",
+    "NEVER use AI assistant Emoji characters like 🤖🧠 etc.",
+    "Every interaction needs micro-animations.",
+    "Use 2-3x more spacing than feels comfortable.",
+    "Main agent relies on these image URLs. Missing categories = placeholder text which is FORBIDDEN.",
+    "Components MUST use named exports.",
+    "Pages MUST use default exports.",
+    "Use sonner for toasts."
+  ],
+  "instructions_to_main_agent": [
+    "1. INSTALLATION: Start by installing necessary dependencies: `yarn add lucide-react sonner framer-motion clsx tailwind-merge`.",
+    "2. SETUP: Configure `tailwind.config.js` to include the custom colors and fonts defined in this JSON.",
+    "3. FONTS: Import Google Fonts (Merriweather, Manrope) in `index.css`.",
+    "4. COMPONENTS: Build the 'Button', 'Input', 'Card' primitives first using the specified classes.",
+    "5. LAYOUT: Create the `DashboardLayout` and `MarketingLayout` components.",
+    "6. PAGES: Implement Landing Page first, then Auth, then Dashboard.",
+    "7. IMAGES: Use the provided URLs for specific sections. Do not use placeholders.",
+    "8. THEME: Default to Light Mode. Dark Mode is optional but should be high-contrast (Slate 950 bg) if implemented."
+  ]
+}
