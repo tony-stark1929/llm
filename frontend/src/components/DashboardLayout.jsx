@@ -13,12 +13,24 @@ export default function DashboardLayout() {
   const initialUser = (location.state && location.state.user) ? location.state.user : null;
   const [user, setUser] = useState(initialUser);
   const [isLoading, setIsLoading] = useState(!initialUser);
+  const [recentConversations, setRecentConversations] = useState([]);
 
   useEffect(() => {
     if (!user) {
       checkAuth();
+    } else {
+      loadRecentConversations();
     }
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const loadRecentConversations = async () => {
+    try {
+      const response = await axiosInstance.get('/chat/conversations');
+      setRecentConversations(response.data.slice(0, 5)); // Show last 5
+    } catch (error) {
+      console.error('Failed to load conversations:', error);
+    }
+  };
 
   const checkAuth = async () => {
     try {
@@ -131,11 +143,28 @@ export default function DashboardLayout() {
           <div className="p-4 border-t border-slate-700">
             <div className="flex items-center justify-between mb-3">
               <p className="text-xs text-slate-400 uppercase tracking-wider">Recent History</p>
-              <button className="w-5 h-5 rounded bg-slate-700 flex items-center justify-center hover:bg-slate-600">
+              <button 
+                onClick={() => navigate('/dashboard/chat')}
+                className="w-5 h-5 rounded bg-slate-700 flex items-center justify-center hover:bg-slate-600"
+              >
                 <Plus className="w-3 h-3" />
               </button>
             </div>
-            <p className="text-xs text-slate-500">Your recent chats will appear here</p>
+            {recentConversations.length > 0 ? (
+              <div className="space-y-1">
+                {recentConversations.map((conv) => (
+                  <div
+                    key={conv.conversation_id}
+                    onClick={() => navigate('/dashboard/chat', { state: { conversation: conv } })}
+                    className="text-xs text-slate-400 hover:text-white cursor-pointer truncate p-2 hover:bg-slate-700/50 rounded"
+                  >
+                    {conv.title}
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-xs text-slate-500">Your recent chats will appear here</p>
+            )}
           </div>
 
           {/* Account */}

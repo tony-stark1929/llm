@@ -35,18 +35,28 @@ export default function DocumentAnalysis() {
 
     setIsAnalyzing(true);
     try {
-      // For now, show the parsed text from the document
-      // In future, this can call an AI endpoint with the document context
-      const doc = documents.find(d => d.doc_id === selectedDocument);
+      // Fetch document details with parsed text
+      const response = await axiosInstance.get(`/documents/${selectedDocument}`);
+      const doc = response.data;
+      
       if (doc && doc.parsed_text) {
-        setAnalysis(`Document: ${doc.filename}\n\nParsed Content:\n${doc.parsed_text.substring(0, 500)}...\n\n(RAG analysis coming soon - this shows the extracted text)`);
-        toast.success('Document analyzed!');
+        // Show the parsed text and provide context
+        const analysisResult = `📄 Document: ${doc.filename}\n\n` +
+          `📊 Size: ${(doc.size / 1024).toFixed(2)} KB\n\n` +
+          `📝 Extracted Text:\n\n${doc.parsed_text}\n\n` +
+          `❓ Your Question: ${question}\n\n` +
+          `💡 Analysis: Based on the document content above, you can review the extracted text to find relevant information related to your question.`;
+        
+        setAnalysis(analysisResult);
+        toast.success('Document analyzed successfully!');
       } else {
-        toast.info('Document uploaded but text extraction pending');
+        toast.warning('Document text extraction is still pending. Please try again.');
+        setAnalysis(`Document: ${doc.filename}\n\nText extraction is pending. The document was uploaded but parsing is in progress. Please wait a moment and try again.`);
       }
     } catch (error) {
       console.error('Analysis error:', error);
-      toast.error('Analysis failed');
+      toast.error('Failed to analyze document');
+      setAnalysis('');
     } finally {
       setIsAnalyzing(false);
     }

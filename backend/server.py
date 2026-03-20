@@ -576,6 +576,18 @@ async def get_documents(request: Request):
     ).sort("created_at", -1).to_list(100)
     return documents
 
+@api_router.get("/documents/{doc_id}")
+async def get_document_details(doc_id: str, request: Request):
+    """Get document details including parsed text."""
+    user = await get_current_user_from_request(request)
+    document = await db.documents.find_one(
+        {"doc_id": doc_id, "user_id": user["user_id"], "is_deleted": False},
+        {"_id": 0}
+    )
+    if not document:
+        raise HTTPException(status_code=404, detail="Document not found")
+    return document
+
 @api_router.delete("/documents/{doc_id}")
 async def delete_document(doc_id: str, request: Request):
     """Soft delete document."""
@@ -614,20 +626,26 @@ async def transcribe_audio(file: UploadFile = File(...), language: str = "en", r
         logger.error(f"Transcription failed: {e}")
         raise HTTPException(status_code=400, detail=str(e))
 
-# ============= PDF Generation Route =============
+# ============= Document Generation Route =============
+class DocumentGenerateRequest(BaseModel):
+    prompt: str
+    requirements: str = ""
+
 @api_router.post("/documents/generate")
-async def generate_document(prompt: str, requirements: str = "", request: Request = None):
+async def generate_document(data: DocumentGenerateRequest, request: Request):
     """Generate legal document using AI."""
     user = await get_current_user_from_request(request)
     
     try:
         # Use LLM to generate document
+        session_id = f"docgen_{uuid.uuid4().hex[:12]}"
         chat = LlmChat(
             api_key=EMERGENT_KEY,
-            system_message="You are an expert Indian lawyer who drafts professional legal documents."
+            session_id=session_id,
+            system_message="You are an expert Indian lawyer who drafts professional legal documents with proper formatting and legal clauses."
         ).with_model("gemini", "gemini-3-flash-preview")
         
-        user_msg = UserMessage(text=prompt)
+        user_msg = UserMessage(text=data.prompt)
         response = await chat.send_message(user_msg)
         
         return {"document": response, "generated_at": datetime.now(timezone.utc).isoformat()}
