@@ -14,16 +14,29 @@ export default function LegalChat() {
   const [isStreaming, setIsStreaming] = useState(false);
   const [persona, setPersona] = useState('lawyer');
   const [language, setLanguage] = useState('english');
-  const [sessionId, setSessionId] = useState(null);
+  const [conversationId, setConversationId] = useState(null);
   const messagesEndRef = useRef(null);
 
   useEffect(() => {
-    // Create initial session
-    setSessionId(`session_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`);
-  }, []);
+    // Create a new conversation when component mounts
+    createNewConversation();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const createNewConversation = async () => {
+    try {
+      const response = await axiosInstance.post(
+        `/chat/conversations?persona=${persona}&language=${language}`
+      );
+      setConversationId(response.data.conversation_id);
+      setMessages([]);
+    } catch (error) {
+      console.error('Failed to create conversation:', error);
+      toast.error('Failed to start conversation');
+    }
+  };
 
   const sendMessage = async () => {
-    if (!inputMessage.trim() || !sessionId) return;
+    if (!inputMessage.trim() || !conversationId) return;
 
     if (user.subscription_type === 'free' && user.questions_count >= user.questions_limit) {
       toast.error('Free limit reached. Please upgrade to continue.');
@@ -46,7 +59,7 @@ export default function LegalChat() {
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
         body: JSON.stringify({
-          conversation_id: sessionId,
+          conversation_id: conversationId,
           message: inputMessage,
           persona: persona,
           language: language
