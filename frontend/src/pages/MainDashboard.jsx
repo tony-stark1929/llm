@@ -1,9 +1,10 @@
-import { useOutletContext } from 'react-router-dom';
+import { useOutletContext, useNavigate } from 'react-router-dom';
 import { Plus, TrendingUp, FileText, FileCheck, Crown, Shield, Zap, FileSearch, Settings } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 export default function MainDashboard() {
   const { user } = useOutletContext();
+  const navigate = useNavigate();
 
   return (
     <div className="h-full overflow-y-auto bg-slate-50">
@@ -16,7 +17,11 @@ export default function MainDashboard() {
             </h1>
             <p className="text-slate-600">Your AI-powered legal command center is ready.</p>
           </div>
-          <Button className="bg-teal-500 hover:bg-teal-600 text-white" data-testid="new-consultation-button">
+          <Button 
+            onClick={() => navigate('/dashboard/chat')}
+            className="bg-teal-500 hover:bg-teal-600 text-white" 
+            data-testid="new-consultation-button"
+          >
             <Plus className="w-4 h-4 mr-2" />
             New Consultation
           </Button>
@@ -69,7 +74,11 @@ export default function MainDashboard() {
           <p className="text-slate-600 mb-6">Access specialized legal tools instantly.</p>
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="bg-gradient-to-br from-blue-50 to-blue-100 p-6 rounded-xl border border-blue-200 cursor-pointer hover:shadow-md transition-shadow">
+            <div 
+              onClick={() => navigate('/dashboard/chat')}
+              className="bg-gradient-to-br from-blue-50 to-blue-100 p-6 rounded-xl border border-blue-200 cursor-pointer hover:shadow-md transition-shadow"
+              data-testid="quick-launch-legal-research"
+            >
               <div className="flex items-start justify-between mb-4">
                 <div>
                   <h3 className="text-lg font-bold text-slate-900 mb-1">Legal Research</h3>
@@ -79,7 +88,11 @@ export default function MainDashboard() {
               </div>
             </div>
 
-            <div className="bg-gradient-to-br from-teal-50 to-teal-100 p-6 rounded-xl border border-teal-200 cursor-pointer hover:shadow-md transition-shadow">
+            <div 
+              onClick={() => navigate('/dashboard/analysis')}
+              className="bg-gradient-to-br from-teal-50 to-teal-100 p-6 rounded-xl border border-teal-200 cursor-pointer hover:shadow-md transition-shadow"
+              data-testid="quick-launch-rag-analysis"
+            >
               <div className="flex items-start justify-between mb-4">
                 <div>
                   <h3 className="text-lg font-bold text-slate-900 mb-1">RAG Analysis</h3>
@@ -89,7 +102,11 @@ export default function MainDashboard() {
               </div>
             </div>
 
-            <div className="bg-gradient-to-br from-purple-50 to-purple-100 p-6 rounded-xl border border-purple-200 cursor-pointer hover:shadow-md transition-shadow">
+            <div 
+              onClick={() => navigate('/dashboard/generator')}
+              className="bg-gradient-to-br from-purple-50 to-purple-100 p-6 rounded-xl border border-purple-200 cursor-pointer hover:shadow-md transition-shadow"
+              data-testid="quick-launch-agreement-drafts"
+            >
               <div className="flex items-start justify-between mb-4">
                 <div>
                   <h3 className="text-lg font-bold text-slate-900 mb-1">Agreement Drafts</h3>
@@ -99,7 +116,11 @@ export default function MainDashboard() {
               </div>
             </div>
 
-            <div className="bg-gradient-to-br from-amber-50 to-amber-100 p-6 rounded-xl border border-amber-200 cursor-pointer hover:shadow-md transition-shadow">
+            <div 
+              onClick={() => navigate('/dashboard/subscription')}
+              className="bg-gradient-to-br from-amber-50 to-amber-100 p-6 rounded-xl border border-amber-200 cursor-pointer hover:shadow-md transition-shadow"
+              data-testid="quick-launch-pro-settings"
+            >
               <div className="flex items-start justify-between mb-4">
                 <div>
                   <h3 className="text-lg font-bold text-slate-900 mb-1">Pro Settings</h3>

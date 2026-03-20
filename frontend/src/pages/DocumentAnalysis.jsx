@@ -11,6 +11,8 @@ export default function DocumentAnalysis() {
   const [documents, setDocuments] = useState([]);
   const [selectedDocument, setSelectedDocument] = useState(null);
   const [question, setQuestion] = useState('');
+  const [analysis, setAnalysis] = useState('');
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
 
   useEffect(() => {
     loadDocuments();
@@ -22,6 +24,31 @@ export default function DocumentAnalysis() {
       setDocuments(response.data);
     } catch (error) {
       console.error('Failed to load documents:', error);
+    }
+  };
+
+  const handleAnalyze = async () => {
+    if (!selectedDocument || !question.trim()) {
+      toast.error('Please select a document and enter a question');
+      return;
+    }
+
+    setIsAnalyzing(true);
+    try {
+      // For now, show the parsed text from the document
+      // In future, this can call an AI endpoint with the document context
+      const doc = documents.find(d => d.doc_id === selectedDocument);
+      if (doc && doc.parsed_text) {
+        setAnalysis(`Document: ${doc.filename}\n\nParsed Content:\n${doc.parsed_text.substring(0, 500)}...\n\n(RAG analysis coming soon - this shows the extracted text)`);
+        toast.success('Document analyzed!');
+      } else {
+        toast.info('Document uploaded but text extraction pending');
+      }
+    } catch (error) {
+      console.error('Analysis error:', error);
+      toast.error('Analysis failed');
+    } finally {
+      setIsAnalyzing(false);
     }
   };
 
@@ -81,16 +108,48 @@ export default function DocumentAnalysis() {
               <Sparkles className="w-5 h-5 text-pink-600" />
               <h2 className="text-lg font-bold text-slate-900">RAG Document Analysis</h2>
             </div>
-            <p className="text-sm text-slate-600 mb-6">
+            <p className="text-sm text-slate-600 mb-4">
               Ask specific questions about the uploaded legal text.
             </p>
 
             <div className="space-y-3">
-              <p className="text-sm text-slate-500 italic">Upload a file first to ask questions</p>
-              <Button className="w-full bg-teal-500 hover:bg-teal-600">
+              <select
+                value={selectedDocument || ''}
+                onChange={(e) => setSelectedDocument(e.target.value)}
+                className="w-full px-3 py-2 border border-slate-200 rounded-lg"
+                data-testid="document-selector"
+              >
+                <option value="">Select a document</option>
+                {documents.map((doc) => (
+                  <option key={doc.doc_id} value={doc.doc_id}>
+                    {doc.filename}
+                  </option>
+                ))}
+              </select>
+              
+              <Input
+                value={question}
+                onChange={(e) => setQuestion(e.target.value)}
+                placeholder="What legal clauses are in this document?"
+                className="bg-white"
+                data-testid="analysis-question-input"
+              />
+              
+              <Button 
+                onClick={handleAnalyze}
+                disabled={!selectedDocument || !question.trim() || isAnalyzing}
+                className="w-full bg-teal-500 hover:bg-teal-600"
+                data-testid="analyze-button"
+              >
                 <Sparkles className="w-4 h-4 mr-2" />
-                Analyze
+                {isAnalyzing ? 'Analyzing...' : 'Analyze'}
               </Button>
+
+              {analysis && (
+                <div className="mt-4 p-4 bg-white rounded-lg border border-pink-200">
+                  <p className="text-sm text-slate-800 whitespace-pre-wrap">{analysis}</p>
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -113,7 +172,13 @@ export default function DocumentAnalysis() {
                 {documents.map((doc) => (
                   <div
                     key={doc.doc_id}
-                    className="bg-white p-4 rounded-lg border border-slate-200 hover:border-teal-500 cursor-pointer transition-colors"
+                    onClick={() => setSelectedDocument(doc.doc_id)}
+                    className={`bg-white p-4 rounded-lg border cursor-pointer transition-colors ${
+                      selectedDocument === doc.doc_id 
+                        ? 'border-teal-500 bg-teal-50' 
+                        : 'border-slate-200 hover:border-teal-500'
+                    }`}
+                    data-testid={`document-${doc.doc_id}`}
                   >
                     <div className="flex items-center gap-3">
                       <FileText className="w-5 h-5 text-slate-600 flex-shrink-0" />
