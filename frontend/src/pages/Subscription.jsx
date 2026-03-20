@@ -1,9 +1,63 @@
 import { useOutletContext } from 'react-router-dom';
 import { Crown, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { toast } from 'sonner';
+import axiosInstance from '@/lib/axios';
 
 export default function Subscription() {
   const { user } = useOutletContext();
+
+  const handleUpgrade = async () => {
+    try {
+      toast.loading('Initiating payment...', { id: 'payment' });
+      
+      const response = await axiosInstance.post('/subscription/create-order', { plan: 'paid' });
+      
+      const options = {
+        key: process.env.REACT_APP_RAZORPAY_KEY_ID,
+        amount: response.data.amount,
+        currency: response.data.currency,
+        order_id: response.data.order_id,
+        name: 'NyayaGPT',
+        description: 'Pro Plan Subscription - ₹199/month',
+        image: 'https://nyayagpt.com/logo.png',
+        handler: async (razorpayResponse) => {
+          try {
+            toast.loading('Verifying payment...', { id: 'payment' });
+            await axiosInstance.post('/subscription/verify', {
+              payment_id: razorpayResponse.razorpay_payment_id,
+              order_id: razorpayResponse.razorpay_order_id,
+              signature: razorpayResponse.razorpay_signature
+            });
+            toast.success('Subscription activated! Refresh the page.', { id: 'payment' });
+            setTimeout(() => window.location.reload(), 2000);
+          } catch (error) {
+            console.error('Payment verification failed:', error);
+            toast.error('Payment verification failed', { id: 'payment' });
+          }
+        },
+        prefill: {
+          name: user.name,
+          email: user.email
+        },
+        theme: {
+          color: '#14b8a6'
+        }
+      };
+
+      const razorpay = new window.Razorpay(options);
+      razorpay.open();
+      toast.dismiss('payment');
+      
+      razorpay.on('payment.failed', function (response) {
+        toast.error('Payment failed: ' + response.error.description);
+      });
+      
+    } catch (error) {
+      console.error('Payment initiation failed:', error);
+      toast.error('Failed to initiate payment', { id: 'payment' });
+    }
+  };
 
   return (
     <div className="h-full overflow-y-auto bg-white p-8">
@@ -63,7 +117,11 @@ export default function Subscription() {
                 Current Plan
               </div>
             ) : (
-              <Button className="w-full bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold">
+              <Button 
+                onClick={handleUpgrade}
+                className="w-full bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold"
+                data-testid="upgrade-now-button"
+              >
                 Upgrade Now
               </Button>
             )}

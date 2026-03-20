@@ -521,17 +521,25 @@ async def upload_document(file: UploadFile = File(...), request: Request = None)
         
         # Parse document based on type
         parsed_text = ""
-        if file.content_type == "application/pdf":
-            pdf_reader = PyPDF2.PdfReader(io.BytesIO(content))
-            for page in pdf_reader.pages:
-                parsed_text += page.extract_text()
-        elif file.content_type == "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
-            parsed_text = docx2txt.process(io.BytesIO(content))
-        elif file.content_type == "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":
-            wb = openpyxl.load_workbook(io.BytesIO(content))
-            for sheet in wb.worksheets:
-                for row in sheet.iter_rows(values_only=True):
-                    parsed_text += " ".join([str(cell) for cell in row if cell]) + "\n"
+        try:
+            if file.content_type == "application/pdf" or file.filename.endswith('.pdf'):
+                pdf_reader = PyPDF2.PdfReader(io.BytesIO(content))
+                for page in pdf_reader.pages:
+                    text = page.extract_text()
+                    if text:
+                        parsed_text += text + "\n"
+            elif file.content_type == "application/vnd.openxmlformats-officedocument.wordprocessingml.document" or file.filename.endswith('.docx'):
+                parsed_text = docx2txt.process(io.BytesIO(content))
+            elif file.content_type == "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" or file.filename.endswith('.xlsx'):
+                wb = openpyxl.load_workbook(io.BytesIO(content))
+                for sheet in wb.worksheets:
+                    for row in sheet.iter_rows(values_only=True):
+                        parsed_text += " ".join([str(cell) for cell in row if cell]) + "\n"
+            elif file.content_type and file.content_type.startswith('text/'):
+                parsed_text = content.decode('utf-8', errors='ignore')
+        except Exception as parse_error:
+            logger.error(f"Text extraction failed: {parse_error}")
+            parsed_text = f"Text extraction failed: {str(parse_error)}"
         
         # Upload to storage
         ext = file.filename.split(".")[-1] if "." in file.filename else "bin"
@@ -607,6 +615,26 @@ async def transcribe_audio(file: UploadFile = File(...), language: str = "en", r
         raise HTTPException(status_code=400, detail=str(e))
 
 # ============= PDF Generation Route =============
+@api_router.post("/documents/generate")
+async def generate_document(prompt: str, requirements: str = "", request: Request = None):
+    """Generate legal document using AI."""
+    user = await get_current_user_from_request(request)
+    
+    try:
+        # Use LLM to generate document
+        chat = LlmChat(
+            api_key=EMERGENT_KEY,
+            system_message="You are an expert Indian lawyer who drafts professional legal documents."
+        ).with_model("gemini", "gemini-3-flash-preview")
+        
+        user_msg = UserMessage(text=prompt)
+        response = await chat.send_message(user_msg)
+        
+        return {"document": response, "generated_at": datetime.now(timezone.utc).isoformat()}
+    except Exception as e:
+        logger.error(f"Document generation failed: {e}")
+        raise HTTPException(status_code=400, detail=str(e))
+
 @api_router.post("/pdf/generate")
 async def generate_pdf(conversation_id: str, request: Request):
     """Generate PDF from conversation."""

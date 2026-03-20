@@ -18,7 +18,7 @@ export default function LegalChat() {
   const messagesEndRef = useRef(null);
 
   useEffect(() => {
-    // Create a new conversation when component mounts
+    // Create a new conversation when component mounts or persona/language changes
     createNewConversation();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -33,6 +33,15 @@ export default function LegalChat() {
       console.error('Failed to create conversation:', error);
       toast.error('Failed to start conversation');
     }
+  };
+
+  const getPlaceholderText = () => {
+    const placeholders = {
+      english: `Ask a legal question, seek case law clarifications, or request a summary in English.`,
+      hindi: `कानूनी प्रश्न पूछें, केस लॉ स्पष्टीकरण मांगें, या हिंदी में सारांश का अनुरोध करें।`,
+      gujarati: `કાનૂની પ્રશ્ન પૂછો, કેસ કાયદાની સ્પષ્ટતા માંગો, અથવા ગુજરાતીમાં સારાંશની વિનંતી કરો।`
+    };
+    return placeholders[language] || placeholders.english;
   };
 
   const sendMessage = async () => {
@@ -131,8 +140,8 @@ export default function LegalChat() {
                 <Briefcase className="w-5 h-5 text-slate-600" />
               </div>
               <div>
-                <p className="font-semibold text-slate-900">Lawyer AI</p>
-                <p className="text-sm text-teal-600">Active Session • English</p>
+                <p className="font-semibold text-slate-900 capitalize">{persona} AI</p>
+                <p className="text-sm text-teal-600">Active Session • {language === 'english' ? 'English' : language === 'hindi' ? 'Hindi' : 'Gujarati'}</p>
               </div>
             </div>
             
@@ -143,7 +152,6 @@ export default function LegalChat() {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="advocate">Advocate</SelectItem>
                 <SelectItem value="judge">Judge</SelectItem>
                 <SelectItem value="lawyer">Lawyer</SelectItem>
                 <SelectItem value="professor">Professor</SelectItem>
@@ -171,7 +179,7 @@ export default function LegalChat() {
             <div className="h-full flex flex-col items-center justify-center text-center">
               <Briefcase className="w-16 h-16 text-slate-300 mb-4" />
               <h2 className="text-xl font-semibold text-slate-900 mb-2">
-                Ask a legal question, seek case law clarifications, or request a summary in English.
+                {getPlaceholderText()}
               </h2>
             </div>
           ) : (
@@ -210,7 +218,7 @@ export default function LegalChat() {
                 sendMessage();
               }
             }}
-            placeholder="Ask a legal question..."
+            placeholder={language === 'english' ? 'Ask a legal question...' : language === 'hindi' ? 'कानूनी प्रश्न पूछें...' : 'કાનૂની પ્રશ્ન પૂછો...'}
             className="flex-1 min-h-[60px] max-h-[200px] resize-none bg-slate-50 border-slate-200"
             disabled={isStreaming}
             data-testid="message-input"
